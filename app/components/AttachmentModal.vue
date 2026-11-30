@@ -421,7 +421,7 @@ const handleUploadNewFiles = async () => {
 }
 
 .pdf-doc { color: var(--color-danger); }
-.word-doc { color: #60a5fa; }
+.word-doc { color: var(--color-info); }
 .zip-doc { color: var(--color-warning); }
 
 .ext-badge {

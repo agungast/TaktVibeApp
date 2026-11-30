@@ -1076,7 +1076,7 @@ const openDayTasks = (cell: MonthCell) => {
 }
 
 .week-priority-badge.p-low { background: rgba(148, 163, 184, 0.15); color: var(--text-soft); }
-.week-priority-badge.p-medium { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.week-priority-badge.p-medium { background: rgba(59, 130, 246, 0.15); color: var(--color-info); }
 .week-priority-badge.p-high { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
 .week-priority-badge.p-urgent { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
 

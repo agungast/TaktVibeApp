@@ -45,7 +45,17 @@
             {{ completedSubtasksCount }}/{{ task.subtasks.length }}
           </span>
 
-          <span v-for="tag in task.tags" :key="tag" class="meta-tag-badge">#{{ tag }}</span>
+          <span v-for="tag in visibleTags" :key="tag" class="meta-tag-badge" :title="`#${tag}`">#{{ tag }}</span>
+          <button
+            v-if="hiddenTags.length"
+            type="button"
+            class="meta-tag-more"
+            :title="`Tag lainnya: ${hiddenTagsTitle}`"
+            :aria-label="`${hiddenTags.length} tag lainnya: ${hiddenTagsTitle}`"
+            @click.stop="taskStore.openDetailModal(task)"
+          >
+            +{{ hiddenTags.length }}
+          </button>
         </div>
       </div>
     </td>
@@ -389,6 +399,11 @@ const completedSubtasksCount = computed<number>(() => {
   return (props.task.subtasks || []).filter(s => s.is_completed).length
 })
 
+const allTags = computed<string[]>(() => props.task.tags || [])
+const visibleTags = computed<string[]>(() => allTags.value.slice(0, 2))
+const hiddenTags = computed<string[]>(() => allTags.value.slice(2))
+const hiddenTagsTitle = computed(() => hiddenTags.value.map(tag => `#${tag}`).join(', '))
+
 const statusMeta = computed(() => {
   const s = props.task.status || 'TODO'
   switch (s) {
@@ -653,7 +668,7 @@ td {
 
 /* No column */
 .td-no {
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 600;
   width: 48px;
@@ -694,7 +709,7 @@ td {
   border-radius: 50%;
   background: rgba(34, 197, 94, 0.16);
   border: 1px solid rgba(34, 197, 94, 0.35);
-  color: #4ade80;
+  color: var(--color-success);
 }
 
 .task-text-btn:focus-visible {
@@ -731,7 +746,7 @@ td {
   gap: 3px;
   font-size: 11.5px;
   font-weight: 600;
-  color: #4ade80;
+  color: var(--color-success);
   background: rgba(34, 197, 94, 0.1);
   border: 1px solid rgba(34, 197, 94, 0.25);
   padding: 1px 6px;
@@ -778,10 +793,41 @@ td {
 }
 
 .meta-tag-badge {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
   line-height: 1.3;
+}
+
+.meta-tag-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.meta-tag-more:hover {
+  background: var(--bg-active);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.meta-tag-more:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 90, 251, 0.35);
 }
 
 /* Priority Cell */
@@ -817,7 +863,7 @@ td {
 
 .priority-badge.p-medium {
   background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
+  color: var(--color-info);
   border: 1px solid rgba(59, 130, 246, 0.25);
 }
 
@@ -892,7 +938,7 @@ td {
 .status-todo {
   background: rgba(59, 130, 246, 0.12);
   border-color: rgba(59, 130, 246, 0.25);
-  color: #93c5fd;
+  color: var(--color-info);
 }
 
 .status-todo:hover {
@@ -1192,7 +1238,7 @@ td {
 
 .modal-task-name {
   font-size: 13px;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-style: italic;
   margin: 0 0 24px;
   word-break: break-word;
@@ -1209,7 +1255,7 @@ td {
   border-radius: 8px;
   border: 1px solid #1f2a3f;
   background: #090d16;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

@@ -112,7 +112,17 @@
         Doc
       </span>
 
-      <span v-for="tag in normalizedTags" :key="tag" class="meta-tag-badge">#{{ tag }}</span>
+      <span v-for="tag in visibleTags" :key="tag" class="meta-tag-badge" :title="`#${tag}`">#{{ tag }}</span>
+      <button
+        v-if="hiddenTags.length"
+        type="button"
+        class="meta-tag-more"
+        :title="`Tag lainnya: ${hiddenTagsTitle}`"
+        :aria-label="`${hiddenTags.length} tag lainnya: ${hiddenTagsTitle}`"
+        @click.stop="taskStore.openDetailModal(task)"
+      >
+        +{{ hiddenTags.length }}
+      </button>
     </div>
 
     <!-- Card Footer: Due Date & Attachments -->
@@ -395,6 +405,10 @@ const normalizedTags = computed<string[]>(() => {
   return []
 })
 
+const visibleTags = computed<string[]>(() => normalizedTags.value.slice(0, 2))
+const hiddenTags = computed<string[]>(() => normalizedTags.value.slice(2))
+const hiddenTagsTitle = computed(() => hiddenTags.value.map(tag => `#${tag}`).join(', '))
+
 const formatDueDate = (iso: string | null | undefined) => {
   if (!iso) return '-'
   try {
@@ -606,7 +620,7 @@ const confirmEdit = (): void => {
 
 .priority-badge.p-medium {
   background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
+  color: var(--color-info);
   border: 1px solid rgba(59, 130, 246, 0.25);
 }
 
@@ -732,6 +746,10 @@ const confirmEdit = (): void => {
 }
 
 .meta-tag-badge {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -740,6 +758,33 @@ const confirmEdit = (): void => {
   padding: 2px 7px;
   border-radius: 4px;
   line-height: 1.3;
+}
+
+.meta-tag-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.meta-tag-more:hover {
+  background: var(--bg-active);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.meta-tag-more:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 90, 251, 0.35);
 }
 
 /* Card Footer: Due Date & Attachments */

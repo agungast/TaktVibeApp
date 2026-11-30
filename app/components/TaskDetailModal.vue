@@ -801,7 +801,7 @@ const handleClose = () => {
 }
 
 .status-backlog { color: var(--text-secondary); }
-.status-todo { color: #60a5fa; }
+.status-todo { color: var(--color-info); }
 .status-in_progress { color: var(--color-warning); }
 .status-done { color: var(--color-success); }
 
@@ -1347,7 +1347,7 @@ const handleClose = () => {
   color: var(--text-soft);
 }
 :deep(.md-link) {
-  color: #60a5fa;
+  color: var(--color-info);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

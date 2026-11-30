@@ -264,7 +264,7 @@ const handleOAuth = async (provider: 'google' | 'github') => {
 .auth-alert.error {
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.22);
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .auth-alert.success {
@@ -482,7 +482,7 @@ const handleOAuth = async (provider: 'google' | 'github') => {
   margin-top: 24px;
   text-align: center;
   font-size: 13.5px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   border-top: 1px solid #1e293b;
   padding-top: 18px;
 }

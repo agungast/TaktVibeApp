@@ -340,22 +340,35 @@ const isFormInvalid = computed<boolean>(() => {
   return false
 })
 
+const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
+const ALLOWED_AVATAR_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp']
+
 const onAvatarFileChange = (e: Event) => {
   const target = e.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    const file = target.files[0]
-    if (file.size > 3 * 1024 * 1024) {
-      toast.warning('Ukuran foto terlalu besar. Maksimal 3MB.')
-      return
-    }
-    if (previewAvatarUrl.value) {
-      URL.revokeObjectURL(previewAvatarUrl.value)
-    }
-    selectedAvatarFile.value = file
-    previewAvatarUrl.value = URL.createObjectURL(file)
-    removeAvatarRequested.value = false
-    avatarPreviewErrored.value = false
+  const file = target.files?.[0]
+  if (!file) return
+
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const validFormat = ALLOWED_AVATAR_TYPES.includes(file.type) || (!file.type && ALLOWED_AVATAR_EXTENSIONS.includes(extension))
+  if (!validFormat) {
+    toast.warning('Format foto tidak didukung. Gunakan PNG, JPG, atau WebP.')
+    target.value = ''
+    return
   }
+
+  if (file.size > 3 * 1024 * 1024) {
+    toast.warning('Ukuran foto terlalu besar. Maksimal 3MB.')
+    target.value = ''
+    return
+  }
+
+  if (previewAvatarUrl.value) {
+    URL.revokeObjectURL(previewAvatarUrl.value)
+  }
+  selectedAvatarFile.value = file
+  previewAvatarUrl.value = URL.createObjectURL(file)
+  removeAvatarRequested.value = false
+  avatarPreviewErrored.value = false
 }
 
 const handleRemoveAvatar = () => {

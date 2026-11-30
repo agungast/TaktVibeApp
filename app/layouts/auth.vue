@@ -106,7 +106,7 @@ const { isDark, toggleTheme } = useTheme()
   border-radius: 8px;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #94a3b8;
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -190,7 +190,7 @@ html.light .theme-toggle-btn:hover {
 
 .auth-brand-subtitle {
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -201,7 +201,7 @@ html.light .theme-toggle-btn:hover {
 .auth-footer {
   text-align: center;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .auth-footer p {

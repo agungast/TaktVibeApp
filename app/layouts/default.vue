@@ -206,15 +206,70 @@
       <ProfileModal />
       <LogoutModal />
       <FocusTimer />
+
+      <Teleport to="body">
+        <Transition name="space-delete-fade">
+          <div
+            v-if="projectToDelete"
+            class="space-delete-backdrop"
+            @click.self="closeDeleteProjectModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="space-delete-title"
+            aria-describedby="space-delete-desc"
+          >
+            <div class="space-delete-card">
+              <div class="space-delete-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </div>
+              <div class="space-delete-content">
+                <h3 id="space-delete-title" class="space-delete-title">Hapus ruang kerja?</h3>
+                <p id="space-delete-desc" class="space-delete-desc">
+                  Ruang kerja <strong>{{ projectToDelete.name }}</strong> akan dihapus. Tugas di dalamnya tidak ikut terhapus dan akan dikembalikan ke tanpa ruang kerja.
+                </p>
+              </div>
+              <div class="space-delete-actions">
+                <button
+                  ref="cancelDeleteBtn"
+                  type="button"
+                  class="space-delete-cancel"
+                  :disabled="deletingProject"
+                  @click="closeDeleteProjectModal"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  class="space-delete-confirm"
+                  :disabled="deletingProject"
+                  @click="handleConfirmDeleteProject"
+                >
+                  <span v-if="deletingProject" class="space-delete-spinner"></span>
+                  <svg v-else xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>{{ deletingProject ? 'Menghapus...' : 'Hapus Ruang Kerja' }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </Transition>
+      </Teleport>
     </ClientOnly>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { nextTick, onMounted, onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTaskStore } from '~/stores/taskStore'
 import { useAuthStore } from '~/stores/authStore'
+import { useToastStore } from '~/stores/toastStore'
+import type { Project } from '~/types/task'
 import ProjectNotesModal from '~/components/ProjectNotesModal.vue'
 import CommandPalette from '~/components/CommandPalette.vue'
 import TaktVibeCopilot from '~/components/TaktVibeCopilot.vue'
@@ -224,7 +279,12 @@ const copilotRef = ref<InstanceType<typeof TaktVibeCopilot> | null>(null)
 const { $pinia } = useNuxtApp()
 const taskStore = useTaskStore($pinia)
 const authStore = useAuthStore($pinia)
+const toast = useToastStore()
 const route = useRoute()
+
+const projectToDelete = ref<Project | null>(null)
+const deletingProject = ref(false)
+const cancelDeleteBtn = ref<HTMLButtonElement | null>(null)
 
 // Sidebar "Semua / Selesai / Aktif" memakai query filter yang sama dengan dashboard.
 const isFilter = (value: 'all' | 'done' | 'active'): boolean => {
@@ -264,14 +324,44 @@ const handleLogout = () => {
   authStore.openLogoutModal()
 }
 
-const confirmDeleteProject = async (proj: any) => {
-  if (confirm(`Apakah Anda yakin ingin menghapus ruang kerja "${proj.name}"? Tugas di dalamnya akan tetap tersimpan.`)) {
-    await taskStore.deleteProject(proj.id)
+const confirmDeleteProject = (proj: Project) => {
+  projectToDelete.value = proj
+}
+
+const closeDeleteProjectModal = () => {
+  if (!deletingProject.value) projectToDelete.value = null
+}
+
+const handleConfirmDeleteProject = async () => {
+  const project = projectToDelete.value
+  if (!project || deletingProject.value) return
+
+  deletingProject.value = true
+  try {
+    const deleted = await taskStore.deleteProject(project.id)
+    if (deleted) {
+      projectToDelete.value = null
+    } else {
+      toast.error('Gagal menghapus ruang kerja. Coba lagi.')
+    }
+  } finally {
+    deletingProject.value = false
   }
 }
 
+watch(projectToDelete, async (project) => {
+  if (project && import.meta.client) {
+    await nextTick()
+    cancelDeleteBtn.value?.focus()
+  }
+})
+
 // Keyboard shortcut: Ctrl + B or Cmd + B to toggle sidebar
 const handleKeyDown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && projectToDelete.value) {
+    closeDeleteProjectModal()
+    return
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
     e.preventDefault()
     toggleSidebar()
@@ -414,7 +504,7 @@ onUnmounted(() => {
 .nav-label {
   font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 6px 10px 4px;
   margin: 0;
   white-space: nowrap;
@@ -433,7 +523,7 @@ onUnmounted(() => {
   gap: 10px;
   padding: 9px 12px;
   border-radius: 8px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 500;
@@ -473,7 +563,7 @@ onUnmounted(() => {
   flex-shrink: 0;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
@@ -483,13 +573,13 @@ onUnmounted(() => {
 .nav-badge.success {
   background: rgba(34, 197, 94, 0.1);
   border-color: rgba(34, 197, 94, 0.25);
-  color: #4ade80;
+  color: var(--color-success);
 }
 
 .nav-badge.warning {
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.25);
-  color: #fbbf24;
+  color: var(--color-warning);
 }
 
 /* Ketika collapsed & TIDAK di-hover: item navigasi terpusat dan teks tersembunyi */
@@ -528,7 +618,7 @@ onUnmounted(() => {
   background: transparent;
   border: 1px solid #1f2a3f;
   border-radius: 4px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 3px 5px;
   cursor: pointer;
   display: flex;
@@ -586,7 +676,7 @@ onUnmounted(() => {
 .space-action-btn {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 2px 4px;
   border-radius: 3px;
   cursor: pointer;
@@ -603,7 +693,7 @@ onUnmounted(() => {
 }
 
 .space-action-btn.delete:hover {
-  color: #f87171;
+  color: var(--color-danger);
   background: rgba(239, 68, 68, 0.15);
 }
 
@@ -637,7 +727,7 @@ onUnmounted(() => {
   border-radius: 8px;
   border: 1px solid rgba(239, 68, 68, 0.25);
   background: rgba(239, 68, 68, 0.06);
-  color: #fca5a5;
+  color: var(--color-danger);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -648,7 +738,7 @@ onUnmounted(() => {
 .logout-btn:hover {
   background: rgba(239, 68, 68, 0.15);
   border-color: rgba(239, 68, 68, 0.4);
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .sidebar.sidebar-collapsed:not(:hover) .logout-btn {
@@ -749,6 +839,177 @@ onUnmounted(() => {
 
 .copilot-fab:active {
   transform: scale(0.95);
+}
+
+/* ─── DELETE SPACE CONFIRMATION ───────────────────────────────────────────── */
+.space-delete-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-backdrop-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  padding: 16px;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.space-delete-card {
+  background: var(--modal-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 28px 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.space-delete-icon {
+  width: 52px;
+  height: 52px;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-danger);
+  margin-bottom: 16px;
+}
+
+.space-delete-content {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.space-delete-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.space-delete-desc {
+  font-size: 13.5px;
+  color: var(--text-soft);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.space-delete-desc strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.space-delete-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.space-delete-cancel,
+.space-delete-confirm {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.space-delete-cancel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-soft);
+}
+
+.space-delete-cancel:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.space-delete-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #dc2626;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.space-delete-confirm:hover:not(:disabled) {
+  background: #b91c1c;
+  box-shadow: var(--shadow-md);
+}
+
+.space-delete-confirm:disabled,
+.space-delete-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.space-delete-cancel:focus-visible,
+.space-delete-confirm:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 90, 251, 0.35);
+}
+
+.space-delete-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: space-delete-spin 0.8s linear infinite;
+}
+
+@keyframes space-delete-spin {
+  100% { transform: rotate(360deg); }
+}
+
+.space-delete-fade-enter-active,
+.space-delete-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.space-delete-fade-enter-active .space-delete-card,
+.space-delete-fade-leave-active .space-delete-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.space-delete-fade-enter-from,
+.space-delete-fade-leave-to {
+  opacity: 0;
+}
+
+.space-delete-fade-enter-from .space-delete-card,
+.space-delete-fade-leave-to .space-delete-card {
+  opacity: 0;
+  transform: scale(0.92) translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-delete-backdrop,
+  .space-delete-card,
+  .space-delete-cancel,
+  .space-delete-confirm {
+    transition: none;
+  }
+
+  .space-delete-spinner {
+    animation-duration: 1.6s;
+  }
 }
 </style>
 

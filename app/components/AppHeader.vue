@@ -261,7 +261,7 @@ onUnmounted(() => {
 .toggle-btn {
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #94a3b8;
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 6px 8px;
   border-radius: 7px;
@@ -285,7 +285,7 @@ onUnmounted(() => {
 }
 
 .breadcrumb-root {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -315,7 +315,7 @@ onUnmounted(() => {
 .search-icon {
   position: absolute;
   left: 11px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -338,7 +338,7 @@ onUnmounted(() => {
 }
 
 .search-input::placeholder {
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .search-kbd {
@@ -346,7 +346,7 @@ onUnmounted(() => {
   right: 8px;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 5px;
@@ -423,7 +423,7 @@ onUnmounted(() => {
 
 .dropdown-email {
   font-size: 11px;
-  color: #cbd5e1;
+  color: var(--text-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -444,7 +444,7 @@ onUnmounted(() => {
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 13px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -457,12 +457,12 @@ onUnmounted(() => {
 }
 
 .dropdown-item.logout {
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .dropdown-item.logout:hover {
   background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 /* Transition */
@@ -484,7 +484,7 @@ onUnmounted(() => {
   border-radius: 8px;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #94a3b8;
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;

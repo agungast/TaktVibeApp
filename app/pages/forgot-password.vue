@@ -150,7 +150,7 @@ const handleSubmit = async () => {
 .auth-alert.error {
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.22);
-  color: #fca5a5;
+  color: var(--color-danger);
 }
 
 .auth-alert.success {

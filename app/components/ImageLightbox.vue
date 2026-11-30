@@ -235,7 +235,7 @@ onUnmounted(() => {
 .close-btn:hover {
   background: rgba(239, 68, 68, 0.2);
   border-color: rgba(239, 68, 68, 0.4);
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 /* Stage */

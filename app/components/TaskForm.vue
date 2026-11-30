@@ -884,7 +884,7 @@ defineExpose({
 }
 
 .doc-icon.pdf { color: var(--color-danger); }
-.doc-icon.word { color: #60a5fa; }
+.doc-icon.word { color: var(--color-info); }
 .doc-icon.zip { color: var(--color-warning); }
 
 .file-ext {

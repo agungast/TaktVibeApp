@@ -224,7 +224,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
   justify-content: center;
   gap: 10px;
   padding: 36px 20px;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 13.5px;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
@@ -278,7 +278,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
 
 .empty-desc {
   font-size: 13px;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   margin: 0;
   max-width: 320px;
   line-height: 1.5;
@@ -347,7 +347,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
   text-align: left;
   font-size: 12px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-soft);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -382,7 +382,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
 
 .footer-info {
   font-size: 12.5px;
-  color: #cbd5e1;
+  color: var(--text-soft);
 }
 
 .text-highlight {
@@ -404,13 +404,13 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
 
 .stat-pill.done {
   background: rgba(34, 197, 94, 0.12);
-  color: #4ade80;
+  color: var(--color-success);
   border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
 .stat-pill.active {
   background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
+  color: var(--color-warning);
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
@@ -430,7 +430,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
 
 .page-size-label {
   font-size: 11.5px;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -447,7 +447,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
 .size-pill-btn {
   background: transparent;
   border: none;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 11.5px;
   font-weight: 600;
   padding: 3px 8px;
@@ -480,7 +480,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
   border-radius: 6px;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #cbd5e1;
+  color: var(--text-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -511,7 +511,7 @@ const activeCount = computed<number>(() => props.tasks.filter((t: Task) => t.sta
   border-radius: 6px;
   background: #111726;
   border: 1px solid #1f2a3f;
-  color: #cbd5e1;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 600;
   display: flex;

@@ -55,6 +55,7 @@
   --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-danger: #f87171;
+  --color-info: #60a5fa;
   --priority-low: #2dd4bf;
   --priority-medium: #818cf8;
   --priority-high: #fbbf24;
@@ -78,13 +79,13 @@ html.light {
   --text-primary: #0f172a;
   --text-heading: #020617;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #475569;
   --text-soft: #334155;
 
   --input-bg: #ffffff;
   --input-border: #cbd5e1;
   --input-color: #0f172a;
-  --input-placeholder: #94a3b8;
+  --input-placeholder: #5b6b82;
 
   --card-bg: #ffffff;
   --card-header-bg: #f8fafc;
@@ -103,21 +104,22 @@ html.light {
 
   --scrollbar-track: #f1f5f9;
   --scrollbar-thumb: #cbd5e1;
-  --scrollbar-thumb-hover: #94a3b8;
+  --scrollbar-thumb-hover: #64748b;
 
   --accent-primary: #005afb;
   --accent-primary-hover: #004ecc;
   --accent-violet: #6120f7;
   --accent-gradient: linear-gradient(135deg, #005afb 0%, #6120f7 100%);
   --accent-gradient-hover: linear-gradient(135deg, #004ecc 0%, #521ad8 100%);
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
-  --priority-low: #2dd4bf;
-  --priority-medium: #818cf8;
-  --priority-high: #fbbf24;
-  --priority-urgent: #f87171;
+  --color-success: #15803d;
+  --color-warning: #a16207;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-info: #1d4ed8;
+  --priority-low: #0f766e;
+  --priority-medium: #4f46e5;
+  --priority-high: #b45309;
+  --priority-urgent: #b91c1c;
   color-scheme: light;
 }
 
@@ -236,7 +238,7 @@ html.light .logo-text {
 }
 
 html.light .nav-label {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .nav-item {
@@ -268,7 +270,7 @@ html.light .sidebar-spaces-section {
 
 html.light .add-space-btn {
   border-color: #e2e8f0;
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .add-space-btn:hover {
@@ -297,7 +299,7 @@ html.light .user-name {
 }
 
 html.light .user-role {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .space-action-btn:hover {
@@ -324,11 +326,11 @@ html.light .toggle-btn:hover {
 }
 
 html.light .breadcrumb-root {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .breadcrumb-sep {
-  color: #94a3b8;
+  color: #475569;
 }
 
 html.light .breadcrumb-current {
@@ -348,13 +350,13 @@ html.light .search-input:focus {
 }
 
 html.light .search-icon {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .search-kbd {
   background: #f1f5f9;
   border-color: #e2e8f0;
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .topbar-avatar {
@@ -374,7 +376,7 @@ html.light .dropdown-name {
 }
 
 html.light .dropdown-email {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .user-dropdown-divider {
@@ -406,7 +408,7 @@ html.light .metric-segment:hover {
 }
 
 html.light .metric-label {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .metric-value {
@@ -416,7 +418,7 @@ html.light .metric-value {
 html.light .metric-unit,
 html.light .metric-sub,
 html.light .metric-progress-caption {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .metric-pct-badge {
@@ -462,7 +464,7 @@ html.light .view-switcher-group {
 }
 
 html.light .view-switch-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .view-switch-btn:hover:not(.active) {
@@ -497,7 +499,7 @@ html.light .backup-dropdown {
 html.light .backup-dropdown-header {
   background: #f8fafc;
   border-bottom-color: #e2e8f0;
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .backup-item {
@@ -544,7 +546,7 @@ html.light .text-input:focus {
 }
 
 html.light .text-input::placeholder {
-  color: #94a3b8;
+  color: #5b6b82;
 }
 
 html.light .custom-select {
@@ -588,7 +590,7 @@ html.light .file-drop-zone {
 
 html.light .file-drop-zone:hover {
   background: #f1f5f9;
-  border-color: #94a3b8;
+  border-color: #64748b;
 }
 
 html.light .file-item {
@@ -610,7 +612,7 @@ html.light .btn-clear:hover:not(:disabled) {
 
 /* Data Table */
 html.light .data-table th {
-  color: #64748b;
+  color: #475569;
   border-bottom: 1px solid #e2e8f0;
   background: #f8fafc;
 }
@@ -624,7 +626,7 @@ html.light .table-row:hover {
 }
 
 html.light .td-no {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .task-text {
@@ -648,7 +650,7 @@ html.light .meta-hours-badge {
 }
 
 html.light .action-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .action-btn:hover {
@@ -676,7 +678,7 @@ html.light .page-size-group {
 }
 
 html.light .size-pill-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .size-pill-btn:hover:not(.active) {
@@ -696,7 +698,7 @@ html.light .page-nav-btn:hover:not(:disabled) {
 }
 
 html.light .empty-state {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .empty-title {
@@ -706,7 +708,7 @@ html.light .empty-title {
 html.light .empty-icon {
   background: #f1f5f9;
   border-color: #e2e8f0;
-  color: #64748b;
+  color: #475569;
 }
 
 /* Kanban Board & Cards */
@@ -743,7 +745,7 @@ html.light .kanban-card .card-title:hover:not(.completed-title) {
 }
 
 html.light .card-action-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .card-action-btn:hover {
@@ -784,7 +786,7 @@ html.light .cal-mode-switcher {
 }
 
 html.light .mode-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .mode-btn.active {
@@ -812,7 +814,7 @@ html.light .unscheduled-toggle-btn:hover {
 
 html.light .month-header-day {
   background: #f8fafc;
-  color: #64748b;
+  color: #475569;
   border-bottom: 1px solid #e2e8f0;
   border-right: 1px solid #e2e8f0;
 }
@@ -843,7 +845,7 @@ html.light .day-number {
 html.light .cell-task-counter {
   background: #f1f5f9;
   border-color: #e2e8f0;
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .cal-task-chip {
@@ -893,7 +895,7 @@ html.light .detail-header-section {
 }
 
 html.light .detail-close-btn {
-  color: #64748b;
+  color: #475569;
   border-color: #e2e8f0;
 }
 
@@ -914,7 +916,7 @@ html.light .attr-item {
 }
 
 html.light .attr-label {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .attr-p-btn {
@@ -936,7 +938,7 @@ html.light .detail-tabs-bar {
 }
 
 html.light .tab-btn {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .tab-btn:hover {
@@ -987,7 +989,7 @@ html.light .auth-brand-name {
 }
 
 html.light .auth-brand-subtitle {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .auth-card {
@@ -1001,7 +1003,7 @@ html.light .auth-card-title {
 }
 
 html.light .auth-card-desc {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html.light .form-label {
@@ -1024,15 +1026,15 @@ html.light .auth-input:focus {
 
 html.light .form-input::placeholder,
 html.light .auth-input::placeholder {
-  color: #94a3b8 !important;
+  color: #5b6b82 !important;
 }
 
 html.light .input-icon {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html.light .toggle-pwd-btn {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html.light .toggle-pwd-btn:hover {
@@ -1049,7 +1051,7 @@ html.light .forgot-link:hover {
 
 html.light .auth-card-footer {
   border-top-color: #e2e8f0 !important;
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html.light .auth-link {
@@ -1061,11 +1063,11 @@ html.light .auth-link:hover {
 }
 
 html.light .auth-footer {
-  color: #64748b;
+  color: #475569;
 }
 
 html.light .oauth-divider {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html.light .oauth-divider::before,
