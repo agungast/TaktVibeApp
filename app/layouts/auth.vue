@@ -67,7 +67,7 @@
 
       <!-- Footer -->
       <footer class="auth-footer">
-        <p>&copy; 2026 TaktVibe. Protected with Supabase Row Level Security.</p>
+        <p>&copy; 2026 TaktVibe.</p>
       </footer>
     </div>
   </div>

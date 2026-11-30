@@ -419,7 +419,7 @@ export const useAuthStore = defineStore('auth', () => {
       return 'Kata sandi minimal harus terdiri dari 6 karakter.'
     }
     if (lower.includes('rate limit') || lower.includes('rate_limit')) {
-      return 'Batas pengiriman email terlampaui (Email Rate Limit). Silakan matikan "Confirm email" di Supabase Dashboard untuk proses development.'
+      return 'Batas pengiriman email terlampaui. Silakan tunggu beberapa saat sebelum mencoba lagi.'
     }
     if (lower.includes('auth session missing') || lower.includes('session missing') || lower.includes('session_missing')) {
       return 'Sesi pemulihan tidak ditemukan atau tautan reset sudah kedaluwarsa. Silakan minta tautan baru lewat menu Lupa Kata Sandi.'

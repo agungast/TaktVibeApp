@@ -257,7 +257,7 @@
             <div class="snippet-col">
               <span class="snippet-col-label">Proses Pengerjaan</span>
               <div class="snippet-mini-card">
-                <span class="mini-card-text">Integrasi API Storage Supabase</span>
+                <span class="mini-card-text">Integrasi API Penyimpanan File</span>
                 <span class="mini-card-tag">Prioritas Tinggi</span>
               </div>
             </div>
@@ -605,7 +605,8 @@ onUnmounted(() => {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  overflow-x: hidden;
+  /* clip tidak membuat scroll container, jadi site-header sticky tetap menempel. */
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }

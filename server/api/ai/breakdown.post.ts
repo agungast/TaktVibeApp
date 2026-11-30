@@ -133,7 +133,7 @@ function generateSmartFallbackSubtasks(title: string, description: string): stri
   if (lower.includes('auth') || lower.includes('login') || lower.includes('daftar') || lower.includes('register')) {
     return [
       'Rancang alur validasi input form dan state error',
-      'Integrasikan endpoint autentikasi Supabase',
+      'Integrasikan endpoint autentikasi aplikasi',
       'Kelola sesi token & proteksi route middleware',
       'Uji coba alur login sukses, gagal, dan reset password'
     ]
@@ -151,7 +151,7 @@ function generateSmartFallbackSubtasks(title: string, description: string): stri
   if (lower.includes('api') || lower.includes('backend') || lower.includes('database') || lower.includes('migrasi')) {
     return [
       'Definisikan skema tabel dan relasi data',
-      'Buat dan jalankan skrip migrasi SQL dengan kebijakan RLS',
+      'Buat dan jalankan skrip migrasi skema database',
       'Implementasikan endpoint handler dan validasi payload',
       'Uji coba kueri database dengan skenario beban'
     ]

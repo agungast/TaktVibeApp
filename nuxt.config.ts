@@ -31,7 +31,8 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon.png' },
-        { rel: 'apple-touch-icon', href: '/images/logo-icon.png' },
+        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon-64.png' },
+        { rel: 'apple-touch-icon', href: '/images/logo-icon-solid.png' },
         // Font dimuat lewat <link> (bukan CSS @import) supaya non-blocking dan
         // tetap konsisten dengan CSP.
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -98,8 +99,8 @@ export default defineNuxtConfig({
       background_color: '#090d16',
       display: 'standalone',
       icons: [
-        { src: '/images/logo-icon.png', sizes: '192x192', type: 'image/png' },
-        { src: '/images/logo-icon.png', sizes: '512x512', type: 'image/png' }
+        { src: '/images/logo-icon-solid.png', sizes: '192x192', type: 'image/png' },
+        { src: '/images/logo-icon-solid.png', sizes: '512x512', type: 'image/png' }
       ]
     },
     workbox: {

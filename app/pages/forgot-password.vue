@@ -41,9 +41,20 @@
             required
             placeholder="Masukkan email terdaftar"
             class="form-input"
+            :class="{ 'has-warning': emailMissingAt }"
+            :aria-invalid="emailMissingAt"
+            :aria-describedby="emailMissingAt ? 'forgot-email-hint' : undefined"
             :disabled="authStore.loading"
           />
         </div>
+        <p v-if="emailMissingAt" id="forgot-email-hint" class="field-hint" role="alert">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>Alamat email harus menyertakan tanda @, misalnya nama@email.com</span>
+        </p>
       </div>
 
       <!-- Submit Button -->
@@ -80,6 +91,8 @@ definePageMeta({
 
 const authStore = useAuthStore()
 const email = ref<string>('')
+
+const emailMissingAt = computed<boolean>(() => email.value.trim().length > 0 && !email.value.includes('@'))
 
 onMounted(() => {
   authStore.clearMessages()
@@ -202,6 +215,40 @@ const handleSubmit = async () => {
 
 .form-input::placeholder {
   color: var(--input-placeholder, #94a3b8);
+}
+
+.form-input.has-warning {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.form-input.has-warning:focus {
+  border-color: var(--color-warning, #fbbf24);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
+}
+
+.field-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-warning, #fbbf24);
+  animation: hint-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.field-hint svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@keyframes hint-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:global(html.light) .field-hint {
+  color: #92400e;
 }
 
 .form-input:-webkit-autofill,

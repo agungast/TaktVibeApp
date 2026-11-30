@@ -157,37 +157,8 @@
         </div>
       </nav>
 
-      <!-- Sidebar Footer (User info & Logout) -->
+      <!-- Sidebar Footer (Logout) -->
       <div class="sidebar-footer">
-        <div
-          class="user-info clickable"
-          @click="authStore?.openProfileModal"
-          :title="sidebarCollapsed ? `${authStore?.displayName || 'User'} (Klik untuk Edit Profil)` : 'Klik untuk Edit Profil'"
-        >
-          <div class="user-avatar">
-            <img
-              v-if="authStore?.avatarUrl && !sidebarAvatarErrored"
-              :key="authStore?.avatarUrl"
-              :src="authStore?.avatarUrl"
-              alt="Avatar"
-              class="sidebar-avatar-img"
-              @error="onSidebarAvatarError"
-              referrerpolicy="no-referrer"
-              crossorigin="anonymous"
-            />
-            <span v-else>{{ authStore?.userInitials || 'U' }}</span>
-          </div>
-          <div class="user-meta">
-            <div class="user-name-row">
-              <span class="user-name" :title="authStore?.userEmail || ''">{{ authStore?.displayName || 'User' }}</span>
-              <svg class="edit-hint-icon" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-            </div>
-            <span class="user-role">{{ authStore?.userEmail || 'Supabase User' }}</span>
-          </div>
-        </div>
         <button class="logout-btn" @click="handleLogout" :disabled="authStore?.loading" :title="sidebarCollapsed ? 'Keluar (Sign Out)' : undefined">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -254,20 +225,6 @@ const { $pinia } = useNuxtApp()
 const taskStore = useTaskStore($pinia)
 const authStore = useAuthStore($pinia)
 const route = useRoute()
-
-const sidebarAvatarErrored = ref(false)
-const onSidebarAvatarError = (e: Event) => {
-  sidebarAvatarErrored.value = true
-  const target = e.target as HTMLImageElement
-  if (target) target.style.display = 'none'
-}
-watch(() => authStore?.avatarUrl, (newUrl, oldUrl) => {
-  // Reset error state HANYA jika URL benar-benar berganti ke URL baru yang berbeda
-  // Jangan reset jika URL sama — mencegah broken image infinite loop setelah session refresh
-  if (newUrl && newUrl !== oldUrl) {
-    sidebarAvatarErrored.value = false
-  }
-})
 
 // Sidebar "Semua / Selesai / Aktif" memakai query filter yang sama dengan dashboard.
 const isFilter = (value: 'all' | 'done' | 'active'): boolean => {
@@ -671,108 +628,6 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.user-info.clickable {
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.user-info.clickable:hover {
-  background: #172136;
-  border-color: #243048;
-}
-
-.user-info.clickable:hover .edit-hint-icon {
-  color: #f1f5f9;
-  opacity: 1;
-}
-
-.sidebar.sidebar-collapsed:not(:hover) .user-info {
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-}
-
-.user-avatar {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  background: #111726;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #f1f5f9;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 1.5px solid #2d3b55;
-  transition: border-color 0.15s ease;
-  aspect-ratio: 1 / 1;
-}
-
-.user-info.clickable:hover .user-avatar {
-  border-color: var(--accent-primary, #005afb);
-}
-
-.sidebar-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
-
-.user-meta {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.user-name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.edit-hint-icon {
-  color: #94a3b8;
-  opacity: 0.7;
-  transition: all 0.15s ease;
-  flex-shrink: 0;
-}
-
-.sidebar.sidebar-collapsed:not(:hover) .user-meta {
-  display: none;
-}
-
-.user-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: #f1f5f9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-role {
-  font-size: 11px;
-  color: #cbd5e1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .logout-btn {
   display: flex;
   align-items: center;
@@ -814,7 +669,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow-x: hidden;
+  /* clip tidak membuat scroll container, jadi topbar sticky tetap menempel. */
+  overflow-x: clip;
   background: var(--bg-base, #090d16);
   transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -861,7 +717,6 @@ onUnmounted(() => {
 
   .sidebar.mobile-open .logo-text-wrapper,
   .sidebar.mobile-open .nav-label,
-  .sidebar.mobile-open .user-meta,
   .sidebar.mobile-open .logout-text {
     display: block !important;
   }

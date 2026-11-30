@@ -72,40 +72,61 @@
 
     <!-- Filter Bar -->
     <div class="toolbar">
-      <div class="filter-group" role="group" aria-label="Filter tugas">
-        <button
-          v-for="f in filterOptions"
-          :key="f.value"
-          type="button"
-          class="filter-btn"
-          :class="{ active: quickFilter === f.value }"
-          :aria-pressed="quickFilter === f.value"
-          @click="setFilter(f.value)"
+      <div class="toolbar-controls">
+        <div class="filter-group" role="group" aria-label="Filter tugas">
+          <button
+            v-for="f in filterOptions"
+            :key="f.value"
+            type="button"
+            class="filter-btn"
+            :class="{ active: quickFilter === f.value }"
+            :aria-pressed="quickFilter === f.value"
+            @click="setFilter(f.value)"
+          >
+            <span>{{ f.label }}</span>
+            <span class="filter-count">{{ f.count }}</span>
+          </button>
+        </div>
+
+        <select
+          v-model="priorityFilter"
+          class="priority-select"
+          :class="{ active: priorityFilter !== 'all' }"
+          aria-label="Filter prioritas"
         >
-          <span>{{ f.label }}</span>
-          <span class="filter-count">{{ f.count }}</span>
-        </button>
+          <option value="all">Semua Prioritas</option>
+          <option value="LOW">Prioritas Rendah</option>
+          <option value="MEDIUM">Prioritas Sedang</option>
+          <option value="HIGH">Prioritas Tinggi</option>
+          <option value="URGENT">Prioritas Mendesak</option>
+        </select>
       </div>
 
       <div class="toolbar-meta">
-        <span
-          v-if="activeProject"
-          class="active-space-pill"
-          :title="`Menampilkan tugas di ruang kerja: ${activeProject.name}`"
-        >
-          <span class="space-dot" :style="{ background: activeProject.color }"></span>
-          <span class="active-space-name">{{ activeProject.name }}</span>
+        <template v-if="activeFilterChips.length">
           <button
+            v-for="chip in activeFilterChips"
+            :key="chip.key"
             type="button"
-            class="clear-space-btn"
-            @click.stop="taskStore.setActiveProject(null)"
-            title="Hapus filter ruang kerja"
-            aria-label="Hapus filter ruang kerja"
+            class="active-filter-pill"
+            :title="`Hapus filter ${chip.label}`"
+            :aria-label="`Hapus filter ${chip.label}`"
+            @click="chip.clear"
           >
-            &times;
+            <span v-if="chip.dotColor" class="space-dot" :style="{ background: chip.dotColor }"></span>
+            <span class="active-filter-name">{{ chip.label }}</span>
+            <span class="filter-pill-close" aria-hidden="true">&times;</span>
           </button>
-        </span>
-        <span class="result-count">{{ displayedTasks.length }} tugas</span>
+          <button
+            v-if="activeFilterChips.length > 1"
+            type="button"
+            class="clear-filters-btn"
+            @click="clearAllFilters"
+          >
+            Hapus semua
+          </button>
+        </template>
+        <span class="result-count">{{ resultCountText }}</span>
       </div>
     </div>
 
@@ -207,9 +228,10 @@
 import { onMounted } from 'vue'
 import { useTaskStore } from '~/stores/taskStore'
 import TaskTemplateModal from '~/components/TaskTemplateModal.vue'
-import type { Task, TaskFormSubmitPayload, TaskEditPayload, TaskStatus } from '~/types/task'
+import type { Task, TaskFormSubmitPayload, TaskEditPayload, TaskPriority, TaskStatus } from '~/types/task'
 
 type QuickFilter = 'all' | 'active' | 'today' | 'overdue' | 'done'
+type PriorityFilter = 'all' | TaskPriority
 
 definePageMeta({
   title: 'Dashboard'
@@ -261,6 +283,14 @@ const setFilter = (value: QuickFilter) => {
   router.replace({ query })
 }
 
+const priorityFilter = ref<PriorityFilter>('all')
+const priorityLabels: Record<TaskPriority, string> = {
+  LOW: 'Rendah',
+  MEDIUM: 'Sedang',
+  HIGH: 'Tinggi',
+  URGENT: 'Mendesak'
+}
+
 // ─── Filtering ──────────────────────────────────────────────────────────────
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 const dueTime = (task: Task): number | null => (task.due_date ? startOfDay(new Date(task.due_date)) : null)
@@ -286,7 +316,7 @@ const activeCount = computed(() => visibleTasks.value.filter(t => !isDone(t) && 
 const overdueCount = computed(() => visibleTasks.value.filter(isOverdue).length)
 const todayCount = computed(() => visibleTasks.value.filter(isDueToday).length)
 
-const displayedTasks = computed<Task[]>(() => {
+const quickFilteredTasks = computed<Task[]>(() => {
   switch (quickFilter.value) {
     case 'active':
       return visibleTasks.value.filter(t => !isDone(t) && !isArchived(t))
@@ -301,6 +331,12 @@ const displayedTasks = computed<Task[]>(() => {
   }
 })
 
+const displayedTasks = computed<Task[]>(() => {
+  const priority = priorityFilter.value
+  if (priority === 'all') return quickFilteredTasks.value
+  return quickFilteredTasks.value.filter(t => t.priority === priority)
+})
+
 const filterOptions = computed(() => [
   { value: 'all' as QuickFilter, label: 'Semua', count: visibleTasks.value.length },
   { value: 'active' as QuickFilter, label: 'Aktif', count: activeCount.value },
@@ -308,6 +344,55 @@ const filterOptions = computed(() => [
   { value: 'overdue' as QuickFilter, label: 'Terlambat', count: overdueCount.value },
   { value: 'done' as QuickFilter, label: 'Selesai', count: completedCount.value }
 ])
+
+type FilterChip = { key: string; label: string; dotColor?: string; clear: () => void }
+
+const activeFilterChips = computed<FilterChip[]>(() => {
+  const chips: FilterChip[] = []
+
+  if (quickFilter.value !== 'all') {
+    const label = filterOptions.value.find(f => f.value === quickFilter.value)?.label ?? quickFilter.value
+    chips.push({ key: 'quick', label: `Filter: ${label}`, clear: () => setFilter('all') })
+  }
+
+  if (priorityFilter.value !== 'all') {
+    const priority = priorityFilter.value
+    chips.push({
+      key: 'priority',
+      label: `Prioritas: ${priorityLabels[priority]}`,
+      clear: () => { priorityFilter.value = 'all' }
+    })
+  }
+
+  const search = String(taskStore.searchQuery || '').trim()
+  if (search) {
+    chips.push({ key: 'search', label: `Cari: ${search}`, clear: () => { taskStore.searchQuery = '' } })
+  }
+
+  if (activeProject.value) {
+    chips.push({
+      key: 'space',
+      label: `Ruang: ${activeProject.value.name}`,
+      dotColor: activeProject.value.color,
+      clear: () => taskStore.setActiveProject(null)
+    })
+  }
+
+  return chips
+})
+
+const clearAllFilters = () => {
+  if (quickFilter.value !== 'all') setFilter('all')
+  priorityFilter.value = 'all'
+  taskStore.searchQuery = ''
+  taskStore.setActiveProject(null)
+}
+
+const resultCountText = computed(() =>
+  activeFilterChips.value.length
+    ? `${displayedTasks.value.length} dari ${visibleTasks.value.length} tugas`
+    : `${visibleTasks.value.length} tugas`
+)
 
 const summaryLine = computed(() => {
   const parts = [`${visibleTasks.value.length} tugas`]
@@ -318,10 +403,11 @@ const summaryLine = computed(() => {
 })
 
 const emptyHint = computed(() => {
-  if (quickFilter.value !== 'all') {
-    return 'Tidak ada tugas yang cocok dengan filter ini. Pilih "Semua" untuk melihat seluruh tugas.'
+  if (!activeFilterChips.value.length) {
+    return 'Tambahkan tugas pertama Anda untuk mulai mencatat pekerjaan.'
   }
-  return 'Tambahkan tugas pertama Anda untuk mulai mencatat pekerjaan.'
+  const labels = activeFilterChips.value.map(chip => chip.label).join(', ')
+  return `Tidak ada tugas yang cocok dengan ${labels}. Hapus filter untuk melihat seluruh tugas.`
 })
 
 // ─── Composer ───────────────────────────────────────────────────────────────
@@ -505,7 +591,9 @@ onMounted(async () => {
 .filter-btn:focus-visible,
 .view-switch-btn:focus-visible,
 .icon-btn:focus-visible,
-.clear-space-btn:focus-visible {
+.active-filter-pill:focus-visible,
+.clear-filters-btn:focus-visible,
+.priority-select:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 90, 251, 0.35);
 }
@@ -592,6 +680,36 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.priority-select {
+  padding: 6px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.priority-select:hover,
+.priority-select.active {
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.priority-select.active {
+  background: var(--bg-active);
+}
+
 .filter-group {
   display: flex;
   align-items: center;
@@ -648,18 +766,27 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 
-.active-space-pill {
+.active-filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 220px;
+  max-width: 260px;
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-soft);
+  font-family: inherit;
   font-size: 11.5px;
   font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.active-filter-pill:hover {
+  background: var(--bg-active);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
 }
 
 .space-dot {
@@ -669,32 +796,37 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.active-space-name {
+.active-filter-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.clear-space-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-secondary);
+.filter-pill-close {
   font-size: 14px;
   line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--text-secondary);
 }
 
-.clear-space-btn:hover {
-  background: var(--bg-active);
+.active-filter-pill:hover .filter-pill-close {
   color: var(--text-primary);
+}
+
+.clear-filters-btn {
+  padding: 3px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.clear-filters-btn:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
 }
 
 /* ─── VIEW SWITCHER ───────────────────────────────────────────────────────── */
@@ -821,9 +953,11 @@ onMounted(async () => {
   .page-content,
   .primary-btn,
   .filter-btn,
+  .priority-select,
   .view-switch-btn,
   .icon-btn,
-  .clear-space-btn {
+  .active-filter-pill,
+  .clear-filters-btn {
     transition: none;
   }
 }

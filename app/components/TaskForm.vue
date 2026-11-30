@@ -597,12 +597,22 @@ defineExpose({
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   border-radius: 8px;
-  padding: 10px 14px 10px 36px;
+  padding: 10px 14px;
   color: var(--input-color);
   font-size: 13.5px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   font-family: inherit;
+}
+
+.input-icon + .text-input {
+  padding-left: 36px;
+}
+
+.input-wrapper :deep(.dp-trigger) {
+  height: 38px;
+  border-radius: 8px;
+  font-size: 13.5px;
 }
 
 .text-input:focus {
