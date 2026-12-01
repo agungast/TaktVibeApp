@@ -1,19 +1,66 @@
-﻿import { describe, it, expect } from "vitest"
+﻿import { describe, it, expect, vi } from 'vitest'
+import { ref } from 'vue'
+import { useTaskCore } from '../app/stores/modules/taskCore'
 
-describe("taskStatus", () => {
-  it("toggle TODO->DONE->TODO", () => {
-    let s = "TODO"
-    s = s === "DONE" ? "TODO" : "DONE"
-    expect(s).toBe("DONE")
-    s = s === "DONE" ? "TODO" : "DONE"
-    expect(s).toBe("TODO")
+function makeCtx(updateError: { message: string } | null = null) {
+  const eq = vi.fn().mockResolvedValue({ error: updateError })
+  const update = vi.fn(() => ({ eq }))
+  const supabase = { from: vi.fn(() => ({ update })) }
+  const ctx = {
+    supabase,
+    user: ref({ id: 'u1' }),
+    tasks: ref([{ id: 't1', title: 'Tugas A', status: 'TODO' }] as any[]),
+    pending: ref(false),
+    uploading: ref(false),
+    projects: ref([] as any[]),
+    selectedTaskForDetail: ref(null as any),
+    toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
+    parseTags: (v: any) => (Array.isArray(v) ? v : []),
+    uploadSingleFile: vi.fn(),
+    removeStoragePaths: vi.fn()
+  }
+  return { ctx, update, eq }
+}
+
+describe('task status', () => {
+  it('toggle TODO -> DONE secara optimistic', async () => {
+    const { ctx } = makeCtx()
+    const core = useTaskCore(ctx)
+    const task = ctx.tasks.value[0]
+
+    await core.toggleTask(task)
+
+    expect(ctx.tasks.value[0].status).toBe('DONE')
+    expect(ctx.toast.success).toHaveBeenCalled()
   })
-  it("optimistic update then rollback shape", () => {
-    const tasks = [{ id: 1, status: "TODO" }]
-    const old = tasks[0].status
-    tasks[0].status = "DONE"
-    // simulate error -> rollback
-    tasks[0].status = old
-    expect(tasks[0].status).toBe("TODO")
+
+  it('updateTaskStatus mengirim status dan is_completed', async () => {
+    const { ctx, update } = makeCtx()
+    const core = useTaskCore(ctx)
+
+    await core.updateTaskStatus(ctx.tasks.value[0], 'DONE')
+
+    expect(update).toHaveBeenCalledWith({ status: 'DONE', is_completed: true })
+    expect(ctx.tasks.value[0].status).toBe('DONE')
+  })
+
+  it('updateTaskStatus memutar balik status saat database menolak', async () => {
+    const { ctx } = makeCtx({ message: 'update gagal' })
+    const core = useTaskCore(ctx)
+
+    await core.updateTaskStatus(ctx.tasks.value[0], 'DONE')
+
+    expect(ctx.tasks.value[0].status).toBe('TODO')
+    expect(ctx.toast.error).toHaveBeenCalled()
+  })
+
+  it('toggleTask memutar balik status saat database menolak', async () => {
+    const { ctx } = makeCtx({ message: 'update gagal' })
+    const core = useTaskCore(ctx)
+
+    await core.toggleTask(ctx.tasks.value[0])
+
+    expect(ctx.tasks.value[0].status).toBe('TODO')
+    expect(ctx.toast.error).toHaveBeenCalled()
   })
 })

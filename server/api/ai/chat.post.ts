@@ -1,5 +1,6 @@
 import { serverSupabaseUser } from '#supabase/server'
 import { GoogleGenAI } from '@google/genai'
+import { chatFallback } from '../../utils/aiFallbacks'
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
@@ -19,17 +20,7 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
   const geminiApiKey = config.geminiApiKey || process.env.GEMINI_API_KEY
 
-  const fallback = () => {
-    const lower = message.toLowerCase()
-    if (lower.includes('prioritas') || lower.includes('mendesak') || lower.includes('urg')) {
-      const urg = tasksSummary.filter((t: any) => (t.priority || '').toUpperCase() === 'URGENT')
-      if (urg.length) return { reply: `Ada ${urg.length} tugas prioritas URGENT. Fokus ke yang paling dekat tenggatnya dulu.`, suggested_action: null }
-      return { reply: 'Saat ini tidak ada tugas URGENT. Cek filter "Terlambat" untuk melihat yang perlu segera ditangani.', suggested_action: null }
-    }
-    return { reply: 'Saya bisa meringkas tugas aktif, menyarankan prioritas, atau membantu membuat tugas. Coba: "Tugas prioritas mana yang paling mendesak minggu ini?"', suggested_action: null }
-  }
-
-  if (!geminiApiKey) return fallback()
+  if (!geminiApiKey) return chatFallback(message, tasksSummary)
 
   try {
     const ai = new GoogleGenAI({ apiKey: geminiApiKey })
@@ -60,9 +51,9 @@ Kembalikan HANYA JSON: {"reply":"...", "suggested_action": null | {"type":"creat
       const parsed = JSON.parse(raw.replace(/```json/gi, '').replace(/```/g, '').trim())
       if (parsed && typeof parsed.reply === 'string') return { reply: parsed.reply, suggested_action: parsed.suggested_action || null }
     } catch {}
-    return fallback()
+    return chatFallback(message, tasksSummary)
   } catch (e: any) {
     console.error('[AI Chat Error]:', e)
-    return fallback()
+    return chatFallback(message, tasksSummary)
   }
 })

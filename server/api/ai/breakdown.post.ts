@@ -1,5 +1,6 @@
 import { serverSupabaseUser } from '#supabase/server'
 import { GoogleGenAI } from '@google/genai'
+import { generateSmartFallbackSubtasks } from '../../utils/aiFallbacks'
 
 export default defineEventHandler(async (event) => {
   // 1. Verifikasi Autentikasi Pengguna
@@ -113,55 +114,3 @@ Ketentuan:
     }
   }
 })
-
-/**
- * Generator subtask cerdas cadangan jika API key belum diisi atau offline
- */
-function generateSmartFallbackSubtasks(title: string, description: string): string[] {
-  const lower = (title + ' ' + description).toLowerCase()
-
-  if (lower.includes('bug') || lower.includes('error') || lower.includes('fix') || lower.includes('perbaiki')) {
-    return [
-      `Reproduksi bug "${title}" di lingkungan lokal`,
-      'Analisis log error dan identifikasi akar masalah',
-      'Tulis perbaikan kode pada modul terkait',
-      'Uji coba skenario edge-case dan verifikasi perbaikan',
-      'Dokumentasikan catatan perubahan'
-    ]
-  }
-
-  if (lower.includes('auth') || lower.includes('login') || lower.includes('daftar') || lower.includes('register')) {
-    return [
-      'Rancang alur validasi input form dan state error',
-      'Integrasikan endpoint autentikasi aplikasi',
-      'Kelola sesi token & proteksi route middleware',
-      'Uji coba alur login sukses, gagal, dan reset password'
-    ]
-  }
-
-  if (lower.includes('desain') || lower.includes('ui') || lower.includes('tampilan') || lower.includes('landing')) {
-    return [
-      'Tentukan hierarki konten dan struktur wireframe',
-      'Terapkan komponen dengan token warna & font Outfit',
-      'Pastikan responsivitas pada layar mobile & desktop',
-      'Periksa kontras warna dan kelancaran transisi interaksi'
-    ]
-  }
-
-  if (lower.includes('api') || lower.includes('backend') || lower.includes('database') || lower.includes('migrasi')) {
-    return [
-      'Definisikan skema tabel dan relasi data',
-      'Buat dan jalankan skrip migrasi skema database',
-      'Implementasikan endpoint handler dan validasi payload',
-      'Uji coba kueri database dengan skenario beban'
-    ]
-  }
-
-  return [
-    `Riset dan identifikasi kebutuhan untuk "${title}"`,
-    'Rancang langkah implementasi awal',
-    'Eksekusi pengerjaan inti secara bertahap',
-    'Review hasil akhir dan lakukan pengujian',
-    'Tandai tugas sebagai selesai dan evaluasi durasi'
-  ]
-}

@@ -1,5 +1,6 @@
 import { serverSupabaseUser } from '#supabase/server'
 import { GoogleGenAI } from '@google/genai'
+import { quickParseFallback } from '../../utils/aiFallbacks'
 
 /**
  * Sprint 3 — AI Natural Language Quick Add
@@ -36,31 +37,8 @@ export default defineEventHandler(async (event) => {
   const geminiApiKey = config.geminiApiKey || process.env.GEMINI_API_KEY
 
   // 4. Fallback cerdas bila API key belum disetel atau saat error
-  const fallback = (): any => {
-    const lower = prompt.toLowerCase()
-    let priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' = 'MEDIUM'
-    if (/(urgen|kesan|segera|asap|mendesak|penting sekali)/.test(lower)) priority = 'URGENT'
-    else if (/(tinggi|penting|high|prioritas tinggi)/.test(lower)) priority = 'HIGH'
-    else if (/(rendah|low|ringan|praktis)/.test(lower)) priority = 'LOW'
-
-    const hoursMatch = prompt.match(/(\d+(?:[.,]\d+)?)\s*(?:jam|hour|hrs?|hr|menit|minute|detik|detik)/i)
-    const estimatedHours = hoursMatch ? Math.max(0.5, parseFloat(hoursMatch[1])) : 0
-
-    return {
-      success: true,
-      title: prompt,
-      project: null,
-      priority,
-      due_date: null,
-      estimated_hours: estimatedHours,
-      tags: extractFallbackTags(prompt),
-      isFallback: true,
-      message: 'Mode fallback aktif. Pasang GEMINI_API_KEY di file .env untuk ekstraksi AI yang lebih akurat.'
-    }
-  }
-
   if (!geminiApiKey) {
-    return fallback()
+    return quickParseFallback(prompt)
   }
 
   try {
@@ -133,20 +111,6 @@ Tidak boleh menambahkan field lain selain struktur di atas.
     }
   } catch (err: any) {
     console.error('[AI Quick Parse Error]:', err)
-    return fallback()
+    return quickParseFallback(prompt)
   }
 })
-
-/**
- * Helper fallback: mengekstrak field tugas dasar dari prompt tanpa AI.
- */
-function extractFallbackTags(prompt: string): string[] {
-  const stopWords = new Set(['untuk', 'dengan', 'kepada', 'dari', 'yang', 'adalah', 'buat', 'tugas', 'task', 'milik', 'ke', 'di', 'pada', 'dalam', 'kegiatan', 'hari', 'ini'])
-  const words = prompt
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .split(/\s+/)
-    .filter(w => w.length > 2 && !stopWords.has(w) && !['jam', 'menit', 'detik', 'estimasi', 'prioritas', 'tenggat', 'batas', 'waktu', 'buat', 'adalah', 'dengan'].includes(w))
-  const unique = Array.from(new Set(words)).slice(0, 5)
-  return unique.length ? unique : ['general']
-}
